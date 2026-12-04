@@ -1,0 +1,9 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Voegele;Devin;;;
+FN:Devin Voegele
+ORG:SWAPPD
+TITLE:Co-Founder
+EMAIL;TYPE=INTERNET,WORK:devin@swappd.ch
+URL:https://voegele.dev/
+END:VCARD
