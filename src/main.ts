@@ -9,6 +9,7 @@ import "./styles.css";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { mountAccentSwitch } from "./accent";
 import { createChrome } from "./chrome";
 import { createEmblem } from "./emblem";
 import { createFounders } from "./founders";
@@ -31,6 +32,8 @@ if (!location.hash) scrollTo(0, 0);
 
 const lenis = reduced ? null : new Lenis({ duration: 1.15 });
 lenis?.on("scroll", ScrollTrigger.update);
+
+mountAccentSwitch();
 
 /* ───────── text helpers ───────── */
 // every .roll label gets a twin that slides in on hover

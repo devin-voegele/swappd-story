@@ -1,5 +1,6 @@
 // Liquid cursor reveal: the pointer paints into a small mask canvas that fades over time,
 // and the shader uses that mask to swap the B&W photo for a lime contour-map version.
+import { accent } from "./accent";
 import { createProgram, fitCanvas, uniforms } from "./gl";
 
 const VS = `#version 300 es
@@ -17,6 +18,7 @@ out vec4 outColor;
 uniform sampler2D uImg, uMask;
 uniform vec2 uRes, uImgSize, uShift;
 uniform float uTime, uIntro, uScroll;
+uniform vec3 uAccent;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -55,7 +57,7 @@ void main() {
   vec3 photo = vec3(clamp((lum - 0.5) * 1.08 + 0.47, 0.0, 1.0)) * 0.9;
 
   vec3 ink = vec3(0.039, 0.043, 0.035);
-  vec3 lime = vec3(0.831, 1.0, 0.122);
+  vec3 lime = uAccent;
   vec3 duo = mix(ink, lime, smoothstep(0.04, 0.86, lum));
   float v = fbm(p * 2.4 + vec2(uTime * 0.025, -uTime * 0.018)) * 17.0;
   float line = 1.0 - smoothstep(0.0, fwidth(v) * 1.5, abs(fract(v) - 0.5));
@@ -87,7 +89,7 @@ export function createHero(section: HTMLElement, reduced: boolean): Hero | null 
     console.warn("Hero shader unavailable, keeping the photo.", error);
     return null;
   }
-  const u = uniforms(gl, program, ["uImg", "uMask", "uRes", "uImgSize", "uShift", "uTime", "uIntro", "uScroll"] as const);
+  const u = uniforms(gl, program, ["uImg", "uMask", "uRes", "uImgSize", "uShift", "uTime", "uIntro", "uScroll", "uAccent"] as const);
 
   const makeTexture = (unit: number) => {
     const tex = gl.createTexture()!;
@@ -194,6 +196,7 @@ export function createHero(section: HTMLElement, reduced: boolean): Hero | null 
       gl.uniform1f(u.uTime, reduced ? 0 : time);
       gl.uniform1f(u.uIntro, intro);
       gl.uniform1f(u.uScroll, scroll);
+      gl.uniform3fv(u.uAccent, accent.gl);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       section.classList.add("is-gl");
     },

@@ -1,4 +1,5 @@
 // One draw call, five shapes. A single progress value (0..4) morphs between them.
+import { accent } from "./accent";
 import { createProgram, fitCanvas, uniforms } from "./gl";
 import { buildShapes } from "./shapes";
 
@@ -11,7 +12,8 @@ uniform vec2 uOffset, uPointer, uTilt;
 out vec3 vCol;
 out float vAlpha;
 
-const vec3 LIME = vec3(0.831, 1.0, 0.122);
+uniform vec3 uAccent;
+#define LIME uAccent
 const vec3 SILVER = vec3(0.80, 0.83, 0.87);
 const vec3 BONE = vec3(0.94, 0.93, 0.89);
 
@@ -131,7 +133,7 @@ export async function createParticles(canvas: HTMLCanvasElement, reduced: boolea
   attribute("aRand", shapes.rand, 4);
   attribute("aShade", shapes.shade, 3);
 
-  const u = uniforms(gl, program, ["uProg", "uTime", "uAspect", "uScale", "uPx", "uIntro", "uPush", "uOffset", "uPointer", "uTilt"] as const);
+  const u = uniforms(gl, program, ["uProg", "uTime", "uAspect", "uScale", "uPx", "uIntro", "uPush", "uOffset", "uPointer", "uTilt", "uAccent"] as const);
 
   const pointer = { x: 0, y: 0, tx: 0, ty: 0, push: 0, target: 0 };
   const stage = canvas.parentElement!;
@@ -178,6 +180,7 @@ export async function createParticles(canvas: HTMLCanvasElement, reduced: boolea
       gl.blendFunc(gl.ONE, gl.ONE);
       gl.useProgram(program);
       gl.bindVertexArray(vao);
+      gl.uniform3fv(u.uAccent, accent.gl);
       gl.uniform1f(u.uProg, progress);
       gl.uniform1f(u.uTime, reduced ? 0 : time);
       gl.uniform1f(u.uAspect, aspect);

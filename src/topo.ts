@@ -1,4 +1,5 @@
 // Slow-moving topographic contour lines (marching squares). The cursor raises a hill.
+import { accent } from "./accent";
 
 const hash = (x: number, y: number, z: number) => {
   const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
@@ -22,7 +23,7 @@ export interface Topo {
 
 export function createTopo(canvas: HTMLCanvasElement): Topo {
   const ctx = canvas.getContext("2d")!;
-  const colour = canvas.dataset.topo === "light" ? "rgba(10,11,9,0.085)" : "rgba(212,255,31,0.095)";
+  const light = canvas.dataset.topo === "light";
   const pointer = { x: -9999, y: -9999 };
   const host = canvas.parentElement!;
   host.addEventListener(
@@ -37,14 +38,16 @@ export function createTopo(canvas: HTMLCanvasElement): Topo {
   host.addEventListener("pointerleave", () => (pointer.x = pointer.y = -9999));
 
   let last = -1;
+  let drawn = -1;
   const CELL = 22;
   const LEVELS = 9;
 
   return {
     canvas,
     render(time) {
-      if (time - last < 1 / 24) return;
+      if (time - last < 1 / 24 && drawn === accent.version) return;
       last = time;
+      drawn = accent.version;
       const w = canvas.clientWidth, h = canvas.clientHeight;
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
@@ -65,7 +68,7 @@ export function createTopo(canvas: HTMLCanvasElement): Topo {
         }
       }
 
-      ctx.strokeStyle = colour;
+      ctx.strokeStyle = light ? "rgba(10,11,9,0.085)" : `rgba(${accent.css},0.095)`;
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       for (let l = 1; l <= LEVELS; l++) {
